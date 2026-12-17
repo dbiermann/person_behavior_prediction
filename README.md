@@ -1,2 +1,2 @@
-# dog_breed_detection
-Using two pretrained backbones (Yolo and DEIM) for dog object detection. Training additional small head to further detect dog breed.
+# Person behavior prediction
+Using two pretrained backbones (Yolo and DEIM) for human object detection. Training additional small head to further detect human behavior.
