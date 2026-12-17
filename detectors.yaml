@@ -1,0 +1,69 @@
+# W&B sweep: train the "looking" head once on each frozen detector (YOLO26s, DEIM-D-FINE-S,
+# DEIMv2-S) with identical settings, to compare their features.
+#
+# Run from the repo root inside the container (the command uses `python -m models.train`):
+#
+#   cd /workspace
+#   wandb sweep detectors.yaml                 # registers the sweep, prints its id
+#   wandb agent <entity>/person-behavior-prediction/<sweep id>
+#
+# One agent runs the 3 trainings one after another (~10 min each at 5 epochs on the RTX 4090).
+# Don't start several agents at once: all runs read the same PNGs from disk, which is the bottleneck.
+#
+# Every parameter except `detector` is fixed so the runs differ only in the detector; the values
+# are the defaults of models/train.py, written out so each run records them in its W&B config.
+
+program: models/train.py
+command:
+  - ${env}
+  - python
+  - -m
+  - models.train
+  - ${args_no_boolean_flags}   # --name=value; booleans set to true become plain flags
+
+project: person-behavior-prediction
+name: detector-comparison
+method: grid
+metric:
+  name: val/look_ap   # what the checkpoint callback also selects on
+  goal: maximize
+
+parameters:
+  detector:
+    values: [yolo, deim, deimv2]
+
+  # To also average over seeds (the val split has only 48 pedestrians, so a single run is noisy),
+  # replace the fixed seed with e.g.  seed: {values: [0, 1, 2]}  (grid -> 9 runs).
+  seed:
+    value: 0
+
+  epochs:
+    value: 5
+  batch-size:
+    value: 32
+  lr:
+    value: 0.0001
+  eval-boxes:           # train on JAAD boxes, validate/test on each detector's own person boxes
+    value: detected
+  det-score-threshold:
+    value: 0.3
+  match-iou:
+    value: 0.5
+  val-check-interval:   # validate 4x per epoch; the best checkpoint is often inside epoch 1
+    value: 0.25
+  weight-decay:
+    value: 0.05
+  dropout:
+    value: 0.5
+  head-dim:
+    value: 64
+  head-hidden:
+    value: 64
+  min-height:
+    value: 50.0
+  split:
+    value: default
+  precision:
+    value: bf16-mixed
+  num-workers:
+    value: 16
