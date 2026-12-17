@@ -1,0 +1,39 @@
+# One container definition for both ways of working:
+#   - VS Code: .devcontainer/devcontainer.json uses this service.
+#   - Without VS Code: `docker compose run --rm dev` opens a shell in the same environment.
+name: pbp
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    image: pbp-dev
+    gpus: all
+    # Flags NVIDIA recommends for its PyTorch containers. ipc: host also gives
+    # DataLoader workers enough shared memory (the Docker default is 64 MB).
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    volumes:
+      - .:/workspace
+      # JAAD clips + extracted frames: a named volume is much faster than a Windows bind mount
+      # for many small files, and it survives container rebuilds.
+      - pbp-data:/workspace/data
+      # pip, torch hub, Hugging Face and Ultralytics downloads.
+      - pbp-cache:/root/.cache
+    working_dir: /workspace
+    environment:
+      DATA_DIR: /workspace/data
+      JAAD_PATH: /workspace/data/JAAD
+      MODELS_DIR: /workspace/models
+    stdin_open: true
+    tty: true
+    command: bash
+
+volumes:
+  pbp-data:
+    name: pbp-data
+  pbp-cache:
+    name: pbp-cache

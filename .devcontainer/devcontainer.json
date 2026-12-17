@@ -1,0 +1,37 @@
+{
+  "name": "person-behavior-prediction",
+
+  // Build, GPU, volumes and environment are defined once in compose.yaml,
+  // so the container is the same with and without VS Code.
+  "dockerComposeFile": "../compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  // Keep the container running for VS Code instead of the service's interactive `bash`.
+  "overrideCommand": true,
+
+  // The NGC images are built to run as root; packages live in the system site-packages.
+  "remoteUser": "root",
+
+  "postCreateCommand": "bash scripts/setup.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-toolsai.jupyter",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/bin/python",
+        // data/JAAD, models/DEIM and models/DEIMv2 are cloned git repositories (scripts/setup.sh).
+        // Without this, Source Control lists them as extra repositories with untracked files
+        // (e.g. JAAD's images/ and JAAD_clips/). They are already ignored by this repo's .gitignore.
+        "git.repositoryScanIgnoredFolders": ["node_modules", "data", "models/DEIM", "models/DEIMv2"],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        }
+      }
+    }
+  }
+}

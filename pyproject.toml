@@ -1,0 +1,39 @@
+[project]
+name = "person-behavior-prediction"
+version = "0.1.0"
+description = "Looking prediction for pedestrians on top of frozen YOLO26, DEIM and DEIMv2 detectors."
+readme = "README.md"
+requires-python = ">=3.12"
+# torch, torchvision, numpy, scipy, pandas, matplotlib, pycocotools, pyyaml, tensorboard and
+# ipykernel come with the NGC PyTorch image (.devcontainer/Dockerfile) and are not listed here,
+# so pip never replaces NVIDIA's builds with PyPI ones.
+dependencies = [
+    # Training
+    "lightning>=2.5",
+    "torchmetrics>=1.6",
+    "wandb",                       # experiment logging (also preinstalled in the NGC image)
+    "scikit-learn",
+    # Detectors
+    "ultralytics>=8.4.0",          # YOLO26
+    "faster-coco-eval>=1.6.7",     # DEIM, DEIMv2 (repos cloned into models/DEIM, models/DEIMv2)
+    "calflops",                    # DEIM
+    "transformers",                # needed by calflops
+    "huggingface-hub<2.0",         # DEIMv2 weights; 2.x breaks the image's preinstalled `datasets`
+    "gdown",                       # DEIM checkpoints are hosted on Google Drive
+    # Tracking: ByteTrackTracker + HOTA / IDF1 / CLEAR evaluation (TrackEval-equivalent)
+    "trackers>=2.7",
+    "supervision>=0.31",           # sv.Detections and annotators for the demo videos
+    # Data, video
+    "opencv-python",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pytest",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["models/DEIM", "models/DEIMv2", "data"]
